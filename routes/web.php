@@ -18,8 +18,10 @@ use App\Http\Controllers\SuperAdmin\DashboardSuperAdminController;
 use App\Http\Controllers\SuperAdmin\GovernmentStructureController;
 use App\Http\Controllers\SuperAdmin\ManageVillageProfileController;
 use App\Http\Controllers\SuperAdmin\GovernmentSubStructureController;
-use App\Http\Controllers\ExportPdfController;
 use App\Http\Controllers\Admin\ExportPdfAdminController;
+use App\Http\Controllers\ExportAllController;
+
+
 
 Route::get('/', [LandingPageController::class, 'index']);
 Route::get('/load-more-activities', [LandingPageController::class, 'loadMoreActivities']);
@@ -113,6 +115,8 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', [DashboardAdminController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin/export-penduduk', [ExportPdfAdminController::class, 'exportPenduduk'])
+        ->name('admin.export.penduduk');
 
     Route::get('/admin/population-data', [PopulationDataController::class, 'index'])->name('admin.population_data.index');
     Route::post('/admin/population-data/store', [PopulationDataController::class, 'store'])->name('admin.population_data.store');
@@ -133,19 +137,14 @@ Route::middleware('auth')->group(function () {
 });
 
 // 🔹 Untuk Super Admin
-Route::middleware(['auth'])->group(function () {
-    Route::get('/super-admin/export-penduduk', [ExportPdfController::class, 'exportPenduduk'])
-        ->name('super_admin.export_penduduk');
-});
 
-// 🔹 Untuk Admin
-Route::middleware(['auth'])->group(function () {
-    // Dashboard Admin
-    Route::get('/admin/dashboard', [DashboardAdminController::class, 'index'])->name('admin.dashboard');
 
-    // Export PDF Admin
-    Route::get('/admin/export-penduduk', [ExportPdfAdminController::class, 'exportPenduduk'])
-        ->name('admin.export.penduduk');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get(
+        '/super-admin/export-penduduk',
+        [ExportAllController::class, 'exportPendudukUmum']
+    )->name('super_admin.export_penduduk');
 });
 
 

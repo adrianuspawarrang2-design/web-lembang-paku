@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Household;
+use App\Models\KartuKeluarga;
 use App\Models\Penduduk;
+use App\Models\PindahPenduduk;
+use App\Models\RiwayatKematian;
 use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -15,8 +17,9 @@ class DashboardAdminController extends Controller
     {
         $admin = Auth::user(); // Ambil data admin yang login
 
+        // Penduduk hanya untuk dusun/admin yang login
         $residents = Penduduk::with('household')
-            ->where('id_admin', $admin->id) // 🔒 Filter hanya data milik admin yang login
+            ->where('id_admin', $admin->id)
             ->when($request->search, function ($query) use ($request) {
                 $search = $request->search;
                 $query->where(function ($q) use ($search) {
@@ -29,10 +32,24 @@ class DashboardAdminController extends Controller
                 });
             })
             ->get()
-            ->groupBy('id_kartu_keluarga'); // ⬅️ Grup berdasarkan kartu keluarga
+            ->groupBy('id_kartu_keluarga');
 
-        return view('admin.dashboard', compact('residents'));
+        // Statistik khusus admin dusun yang login
+        $jumlahKk = KartuKeluarga::where('id_admin', $admin->id)->count();
+        $jumlahPenduduk = Penduduk::where('id_admin', $admin->id)->count();
+        $jumlahPendudukPindah = PindahPenduduk::where('id_admin', $admin->id)->count();
+        $jumlahPendudukMeninggal = RiwayatKematian::where('id_admin', $admin->id)->count();
+
+        return view('admin.dashboard', compact(
+            'residents',
+            'jumlahKk',
+            'jumlahPenduduk',
+            'jumlahPendudukPindah',
+            'jumlahPendudukMeninggal'
+        ));
     }
+
+
 
     public function exportPenduduk()
     {

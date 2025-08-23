@@ -44,9 +44,6 @@
                     <select id="service_type" name="service_type" class="w-full px-3 py-2 border rounded-md dark:border-gray-700 dark:bg-gray-700 
                     focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" required>
                         <option value="">-- Pilih Jenis Layanan --</option>
-                        <option value="surat_kematian" {{ old('service_type') == 'surat_kematian' ? 'selected' : '' }}>
-                            Surat Keterangan Kematian
-                        </option>
                         <option value="surat_keterangan_usaha" {{ old('service_type') == 'surat_keterangan_usaha' ? 'selected' : '' }}>
                             Surat Keterangan Usaha
                         </option>
@@ -55,6 +52,9 @@
                         </option>
                         <option value="surat_tidak_mampu" {{ old('service_type') == 'surat_tidak_mampu' ? 'selected' : '' }}>
                             Surat Keterangan Tidak Mampu
+                        </option>
+                        <option value="surat_kematian" {{ old('service_type') == 'surat_kematian' ? 'selected' : '' }}>
+                            Surat Keterangan Kematian
                         </option>
                     </select>
                     

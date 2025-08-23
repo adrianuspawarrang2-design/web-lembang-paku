@@ -10,6 +10,10 @@
         }
         h1 {
             text-align: center;
+            margin-bottom: 2px;
+        }
+        h5 {
+            text-align: center;
             margin-bottom: 20px;
         }
         table {
@@ -33,6 +37,7 @@
 </head>
 <body>
     <h1>Laporan Data Induk Penduduk</h1>
+    <h5>Lembang Paku - Tana Toraja</h5>
     <table>
         <thead>
             <tr>
@@ -77,5 +82,46 @@
             @endforeach
         </tbody>
     </table>
+
+    <h2>Data Statistik Penduduk Per-Tahun</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Tahun</th>
+                <th>Pertambahan Penduduk</th>
+                <th>Pindah Penduduk</th>
+                <th>Meninggal Dunia</th>
+            </tr>
+        </thead>
+        <tbody>
+            @php
+                // gabungkan semua tahun dari 3 sumber agar tidak ada yg terlewat
+                $allYears = collect()
+                    ->merge($jumlahPerTahun->pluck('tahun'))
+                    ->merge($pindahPerTahun->pluck('tahun'))
+                    ->merge($meninggalPerTahun->pluck('tahun'))
+                    ->unique()
+                    ->sort();
+            @endphp
+    
+            @foreach ($allYears as $tahun)
+                @php
+                    $tambah = $jumlahPerTahun->firstWhere('tahun', $tahun)->jumlah ?? 0;
+                    $pindah = $pindahPerTahun->firstWhere('tahun', $tahun)->jumlah ?? 0;
+                    $meninggal = $meninggalPerTahun->firstWhere('tahun', $tahun)->jumlah ?? 0;
+                @endphp
+                <tr>
+                    <td>{{ $tahun }}</td>
+                    <td>{{ $tambah }}</td>
+                    <td>{{ $pindah }}</td>
+                    <td>{{ $meninggal }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    
+    
+<br>
+
 </body>
 </html>
